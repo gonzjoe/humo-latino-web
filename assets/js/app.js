@@ -39,9 +39,10 @@ function productPath(p){
 }
 
 function setSeoMetadata(title, description, path){
-  document.title = title;
+  const seoTitle = title.length > 60 ? `${title.slice(0, 57).trimEnd()}...` : title;
+  document.title = seoTitle;
   document.querySelector('meta[name="description"]').setAttribute("content", description);
-  document.querySelector('meta[property="og:title"]').setAttribute("content", title);
+  document.querySelector('meta[property="og:title"]').setAttribute("content", seoTitle);
   document.querySelector('meta[property="og:description"]').setAttribute("content", description);
   const canonical = document.querySelector('link[rel="canonical"]');
   canonical.href = `${SITE_URL}${path}`;
@@ -348,7 +349,7 @@ function initHeroFx(canvas){
 
 function view_home(){
   setSeoMetadata(
-    "Humo Latino | Iluminación, humo y efectos profesionales en Colombia",
+    "Humo Latino | Iluminación y efectos en Colombia",
     "Catálogo de iluminación profesional, láser, cabezas móviles y máquinas de humo para eventos en Colombia. Más de 15 años de experiencia.",
     "/"
   );
@@ -437,7 +438,7 @@ function view_home(){
 
 function view_catalogo(params){
   setSeoMetadata(
-    "Catálogo de iluminación, humo y efectos | Humo Latino",
+    "Catálogo profesional | Humo Latino",
     "Explora equipos profesionales de iluminación, sonido y efectos para eventos, escenarios y discotecas en Colombia.",
     "/catalogo"
   );
@@ -521,7 +522,7 @@ function view_categoria(slug){
   const c = CATEGORIES[slug];
   if(!c){ return view_404(); }
   setSeoMetadata(
-    `${c.nombre} profesional para eventos | Humo Latino`,
+    `${c.nombre} | Humo Latino`,
     `${c.desc} Encuentra equipos ${c.nombre.toLowerCase()} en Humo Latino, Colombia.`,
     `/categoria/${slug}`
   );
@@ -549,7 +550,7 @@ function view_marca(slug){
   if(!name){ return view_404(); }
   const list = PRODUCTS.filter(p=>p.marca_slug===slug);
   setSeoMetadata(
-    `Equipos ${name} | Catálogo y precios en Colombia - Humo Latino`,
+    `${name} | Humo Latino`,
     `Consulta ${list.length} referencias ${name} de iluminación y efectos profesionales en Humo Latino, Colombia.`,
     `/marca/${slug}`
   );
@@ -575,7 +576,7 @@ function view_producto(cod){
   const p = findProduct(cod);
   if(!p){ return view_404(); }
   setSeoMetadata(
-    `${p.categoria_nombre} ${p.modelo} ${p.marca} | Precio en Colombia - Humo Latino`,
+    `${p.modelo} ${p.marca} | Ref. ${p.cod} - Humo Latino`,
     productSeoDescription(p),
     productPath(p)
   );
@@ -654,7 +655,7 @@ function applicationTags(catSlug){
 
 function view_categorias(){
   setSeoMetadata(
-    "Categorías de iluminación y efectos | Humo Latino",
+    "Categorías | Humo Latino",
     "Explora las categorías de iluminación profesional, máquinas de humo, sonido y efectos para eventos.",
     "/categorias"
   );
@@ -686,7 +687,7 @@ function view_categorias(){
 
 function view_marcas(){
   setSeoMetadata(
-    "Marcas de iluminación, sonido y efectos | Humo Latino",
+    "Marcas | Humo Latino",
     "Conoce las marcas de equipos profesionales disponibles en el catálogo de Humo Latino.",
     "/marcas"
   );

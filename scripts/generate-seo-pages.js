@@ -33,6 +33,11 @@ function description(product){
   return `${prefix}${summary}${summary.length < details.length ? "..." : ""}${suffix}`;
 }
 
+function title(product){
+  const value = `${product.modelo} ${product.marca} | Ref. ${product.cod} - Humo Latino`;
+  return value.length > 60 ? `${value.slice(0, 57).trimEnd()}...` : value;
+}
+
 const applicationMap = {
   laser: ["Discotecas", "Conciertos", "Festivales", "Escenarios"],
   "cabezas-moviles": ["Escenarios", "Producciones en vivo", "Discotecas", "Iglesias"],
@@ -117,14 +122,14 @@ function productMarkup(product){
 }
 
 function pageFor(product){
-  const title = `${product.categoria_nombre} ${product.modelo} ${product.marca} | Precio en Colombia - Humo Latino`;
+  const pageTitle = title(product);
   const metaDescription = description(product);
   const canonical = `${SITE_URL}${productPath(product)}`;
   let page = indexTemplate
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${html(title)}</title>`)
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${html(pageTitle)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${html(metaDescription)}">`)
     .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${canonical}">`)
-    .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${html(title)}">`)
+    .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${html(pageTitle)}">`)
     .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${html(metaDescription)}">`)
     .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${canonical}">`)
     .replace('<main id="app"></main>', `<main id="app">${productMarkup(product)}</main>`);
