@@ -178,7 +178,7 @@ function pageFor(product){
     imageType: "image/webp",
     type: "product",
     schema: metaSchema,
-  }).replace('<main id="app"></main>', `<main id="app">${productMarkup(product)}</main>`);
+  }).replace(/<main id="app">[\s\S]*?<\/main>/, `<main id="app">${productMarkup(product)}</main>`);
   if(!page.includes(productMarkup(product))) throw new Error(`No se pudo prerenderizar el producto ${product.cod}`);
   return page;
 }
@@ -188,6 +188,8 @@ const staticPages = [
     route: "/catalogo/",
     pageTitle: "Catálogo profesional | Humo Latino",
     metaDescription: "Explora equipos profesionales de iluminación, sonido y efectos para eventos, escenarios y discotecas en Colombia.",
+    eyebrow: "Catálogo completo",
+    heading: "Todos los productos",
     pageType: "CollectionPage",
     breadcrumbs: breadcrumbs([["Inicio", "/"], ["Catálogo", "/catalogo/"]]),
   },
@@ -195,6 +197,8 @@ const staticPages = [
     route: "/categorias/",
     pageTitle: "Categorías | Humo Latino",
     metaDescription: "Explora las categorías de iluminación profesional, máquinas de humo, sonido y efectos para eventos.",
+    eyebrow: "Explora por categoría",
+    heading: "Todas las categorías",
     pageType: "CollectionPage",
     breadcrumbs: breadcrumbs([["Inicio", "/"], ["Categorías", "/categorias/"]]),
   },
@@ -202,6 +206,8 @@ const staticPages = [
     route: "/marcas/",
     pageTitle: "Marcas | Humo Latino",
     metaDescription: "Conoce las marcas de equipos profesionales disponibles en el catálogo de Humo Latino.",
+    eyebrow: "Explora por marca",
+    heading: "Todas las marcas",
     pageType: "CollectionPage",
     breadcrumbs: breadcrumbs([["Inicio", "/"], ["Marcas", "/marcas/"]]),
   },
@@ -209,6 +215,8 @@ const staticPages = [
     route: "/nosotros/",
     pageTitle: "Nosotros | Humo Latino",
     metaDescription: "Más de 15 años ofreciendo iluminación, máquinas de humo y efectos profesionales para eventos en Colombia.",
+    eyebrow: "Nosotros",
+    heading: "Más de 15 años dando luz a los eventos",
     pageType: "AboutPage",
     breadcrumbs: breadcrumbs([["Inicio", "/"], ["Nosotros", "/nosotros/"]]),
   },
@@ -216,6 +224,8 @@ const staticPages = [
     route: "/contacto/",
     pageTitle: "Contacto | Humo Latino",
     metaDescription: "Contacta a Humo Latino para recibir asesoría sobre iluminación, sonido, máquinas de humo y efectos.",
+    eyebrow: "Contacto",
+    heading: "Hablemos de tu evento",
     pageType: "ContactPage",
     breadcrumbs: breadcrumbs([["Inicio", "/"], ["Contacto", "/contacto/"]]),
   },
@@ -223,6 +233,8 @@ const staticPages = [
     route: `/categoria/${slug}/`,
     pageTitle: `${category.nombre} | Humo Latino`,
     metaDescription: `${category.desc} Encuentra equipos ${category.nombre.toLowerCase()} en Humo Latino, Colombia.`,
+    eyebrow: "Categoría",
+    heading: category.nombre,
     pageType: "CollectionPage",
     breadcrumbs: breadcrumbs([
       ["Inicio", "/"],
@@ -234,6 +246,8 @@ const staticPages = [
     route: `/marca/${slug}/`,
     pageTitle: `${brand} | Humo Latino`,
     metaDescription: `Consulta equipos ${brand} de iluminación y efectos profesionales en Humo Latino, Colombia.`,
+    eyebrow: "Marca",
+    heading: brand,
     pageType: "CollectionPage",
     breadcrumbs: breadcrumbs([
       ["Inicio", "/"],
@@ -255,6 +269,13 @@ for(const pageData of staticPages){
     pageType: pageData.pageType,
     breadcrumbs: pageData.breadcrumbs,
   });
+  const mainMarkup = `<div class="section section-tight">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">${html(pageData.eyebrow)}</span><h1>${html(pageData.heading)}</h1></div>
+      </div>
+    </div>
+  </div>`;
   const page = pageWithMetadata(indexTemplate, {
     ...pageData,
     canonical,
@@ -263,7 +284,7 @@ for(const pageData of staticPages){
     imageType: "image/png",
     type: "website",
     schema: metaSchema,
-  });
+  }).replace(/<main id="app">[\s\S]*?<\/main>/, `<main id="app">${mainMarkup}</main>`);
   const destination = path.join(ROOT, pageData.route.slice(1), "index.html");
   fs.mkdirSync(path.dirname(destination), { recursive: true });
   fs.writeFileSync(destination, page);

@@ -404,7 +404,7 @@ function view_home(){
     <canvas class="hero-fx" aria-hidden="true"></canvas>
     <div class="hero-vignette"></div>
     <div class="hero-center">
-      <img class="hero-logo" src="${getBasePath()}assets/img/logo-hero.png?v=2" alt="Humo Latino · Iluminación profesional, sonido y efectos especiales en Colombia" title="Humo Latino · Sin humo no hay luces">
+      <h1 style="margin:0;"><span class="visually-hidden">Iluminación profesional, humo y efectos para eventos en Colombia</span><img class="hero-logo" src="${getBasePath()}assets/img/logo-hero.png?v=2" alt="" title="Humo Latino · Sin humo no hay luces"></h1>
       <div class="hero-ctas">
         <a href="/catalogo" class="btn btn-primary">Ver catálogo${ARROW_ICON}</a>
         <a href="${waLink('Hola, quiero conocer más sobre los productos de Humo Latino.')}" target="_blank" rel="noopener" class="btn btn-whatsapp">${WA_ICON} Hablar por WhatsApp</a>
@@ -495,7 +495,7 @@ function view_catalogo(params){
       <div class="container">
         <div class="breadcrumb"><a href="/">Inicio</a> / Catálogo</div>
         <div class="section-head" style="margin-bottom:20px;">
-          <div><span class="eyebrow">Catálogo completo</span><h2>Todos los productos</h2></div>
+          <div><span class="eyebrow">Catálogo completo</span><h1>Todos los productos</h1></div>
         </div>
 
         <div class="toolbar">
@@ -586,7 +586,7 @@ function view_categoria(slug){
         <div class="section-head">
           <div>
             <span class="eyebrow">Categoría</span>
-            <h2>${c.nombre}</h2>
+            <h1>${c.nombre}</h1>
             <p>${c.desc}</p>
           </div>
           <a href="/catalogo" class="btn btn-outline btn-sm">Ver catálogo completo</a>
@@ -621,7 +621,7 @@ function view_marca(slug){
         <div class="section-head">
           <div>
             <span class="eyebrow">Marca</span>
-            <h2>${name}</h2>
+            <h1>${name}</h1>
             <p>${list.length} referencias disponibles de ${name} en el catálogo de Humo Latino.</p>
           </div>
           <a href="/catalogo" class="btn btn-outline btn-sm">Ver catálogo completo</a>
@@ -743,7 +743,7 @@ function view_categorias(){
       <div class="container">
         <div class="breadcrumb"><a href="/">Inicio</a> / Categorías</div>
         <div class="section-head">
-          <div><span class="eyebrow">Explora por categoría</span><h2>Todas las categorías</h2></div>
+          <div><span class="eyebrow">Explora por categoría</span><h1>Todas las categorías</h1></div>
         </div>
         <div class="cat-grid">
           ${catEntries.map(([slug, c])=>{
@@ -779,7 +779,7 @@ function view_marcas(){
       <div class="container">
         <div class="breadcrumb"><a href="/">Inicio</a> / Marcas</div>
         <div class="section-head">
-          <div><span class="eyebrow">Explora por marca</span><h2>Todas las marcas</h2></div>
+          <div><span class="eyebrow">Explora por marca</span><h1>Todas las marcas</h1></div>
         </div>
         <div class="cat-grid">
           ${brandEntries.map(([slug, name])=>{
@@ -815,7 +815,7 @@ function view_nosotros(){
       <div class="logo-big"><img src="${getBasePath()}assets/img/logo-nav.png?v=3" alt="Logotipo oficial Humo Latino · Más de 15 años en el mercado" title="Humo Latino · Sin humo no hay luces"></div>
       <div>
         <span class="eyebrow">Nosotros</span>
-        <h2 style="font-size:32px;margin:14px 0 16px;">Más de 15 años dando luz a los eventos</h2>
+        <h1 style="font-size:32px;margin:14px 0 16px;">Más de 15 años dando luz a los eventos</h1>
         <p>Humo Latino provee equipos profesionales de iluminación, máquinas de humo y efectos especiales para eventos, escenarios, discotecas y producciones de entretenimiento.</p>
         <p>Trabajamos con marcas especializadas del sector para ofrecer un catálogo amplio, organizado y en constante crecimiento, siempre con atención directa y personalizada por WhatsApp.</p>
         <a href="/catalogo" class="btn btn-primary" style="margin-top:6px;">Ver catálogo${ARROW_ICON}</a>
@@ -859,7 +859,7 @@ function view_404(){
     <div class="section text-center">
       <div class="container">
         <span class="eyebrow">404</span>
-        <h2 style="margin-top:14px;">No encontramos esa página</h2>
+        <h1 style="margin-top:14px;">No encontramos esa página</h1>
         <p style="color:var(--text-muted);margin:14px 0 26px;">El producto o la sección que buscas no está disponible.</p>
         <a href="/catalogo" class="btn btn-primary">Ir al catálogo</a>
       </div>
@@ -872,7 +872,7 @@ function contactSectionHTML(standalone){
   <section class="section" ${standalone ? '' : 'style="padding-top:0"'}>
     <div class="container">
       <div class="section-head">
-        <div><span class="eyebrow">Contacto</span><h2>Hablemos de tu evento</h2></div>
+        <div><span class="eyebrow">Contacto</span>${standalone ? "<h1>Hablemos de tu evento</h1>" : "<h2>Hablemos de tu evento</h2>"}</div>
         <p>Escríbenos por WhatsApp o síguenos en Instagram para ver el catálogo en movimiento.</p>
       </div>
       <div class="contact-grid">
