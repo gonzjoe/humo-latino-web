@@ -45,6 +45,11 @@ function setSeoMetadata(title, description, path, options = {}){
   const imageType = options.imageType || (image.endsWith(".webp") ? "image/webp" : "image/png");
   document.title = seoTitle;
   setSocialMeta("description", description, "name");
+  if(options.noindex){
+    setSocialMeta("robots", "noindex,follow", "name");
+  }else{
+    document.querySelector('meta[name="robots"]')?.remove();
+  }
   setSocialMeta("og:title", seoTitle);
   setSocialMeta("og:description", description);
   setSocialMeta("og:type", options.type || "website");
@@ -853,10 +858,12 @@ function view_contacto(){
 }
 
 function view_404(){
+  const { pathname } = getRouteInfo();
   setSeoMetadata(
     "Página no encontrada | Humo Latino",
     "No encontramos la página que buscas. Explora el catálogo de Humo Latino.",
-    "/"
+    pathname,
+    { noindex: true }
   );
   app.innerHTML = `
     <div class="section text-center">
