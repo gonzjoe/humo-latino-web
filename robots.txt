@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://humolatino.com.co/sitemap.xml

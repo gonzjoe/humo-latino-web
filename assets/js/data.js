@@ -1668,3 +1668,7 @@ const PRODUCTS = [
     ]
   }
 ];
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { CATEGORIES, BRANDS, PRODUCTS };
+}
