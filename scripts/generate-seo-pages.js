@@ -25,6 +25,11 @@ function price(value){
   return `$${Number(value).toLocaleString("es-CO")} COP`;
 }
 
+function markdownLink(label, route){
+  const safeLabel = label.replace(/([\\[\]])/g, "\\$1");
+  return `- [${safeLabel}](${SITE_URL}${route})`;
+}
+
 function description(product){
   const prefix = `${product.modelo} ${product.marca}: `;
   const suffix = `. Precio ${price(product.precio)} en Humo Latino, Colombia.`;
@@ -306,4 +311,43 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://w
   .map(route => `  <url><loc>${SITE_URL}${route}</loc></url>`).join("\n")}\n</urlset>\n`;
 fs.writeFileSync(path.join(ROOT, "sitemap.xml"), sitemap);
 fs.writeFileSync(path.join(ROOT, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+const llms = [
+  "# Humo Latino",
+  "",
+  "> Tienda colombiana de iluminación profesional, sonido, equipos para DJ y efectos para eventos, escenarios y discotecas.",
+  "",
+  "## Información principal",
+  "",
+  markdownLink("Inicio", "/"),
+  markdownLink("Catálogo de productos", "/catalogo/"),
+  markdownLink("Categorías", "/categorias/"),
+  markdownLink("Marcas", "/marcas/"),
+  markdownLink("Nosotros", "/nosotros/"),
+  markdownLink("Contacto y asesoría", "/contacto/"),
+  "",
+  "## Categorías",
+  "",
+  ...Object.entries(CATEGORIES).map(([slug, category]) =>
+    `${markdownLink(category.nombre, `/categoria/${slug}/`)} — ${category.desc}`
+  ),
+  "",
+  "## Marcas",
+  "",
+  ...Object.entries(BRANDS).map(([slug, brand]) =>
+    markdownLink(brand, `/marca/${slug}/`)
+  ),
+  "",
+  "## Productos",
+  "",
+  "Los precios publicados pueden cambiar; confirma precio y disponibilidad directamente con Humo Latino.",
+  "",
+  ...PRODUCTS.map(product =>
+    `${markdownLink(`${product.modelo} — ${product.marca} (Ref. ${product.cod})`, productPath(product))} — ${product.categoria_nombre}; ${price(product.precio)}.`
+  ),
+  "",
+  "## Otras fuentes",
+  "",
+  markdownLink("Sitemap XML", "/sitemap.xml"),
+].join("\n");
+fs.writeFileSync(path.join(ROOT, "llms.txt"), `${llms}\n`);
 console.log(`Generadas ${PRODUCTS.length} fichas de producto, ${staticPages.length} páginas de ruta y ${sitemapUrls.length} URLs en sitemap.xml.`);
