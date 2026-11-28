@@ -163,7 +163,8 @@ function productMedia(p, sizeClass){
   return fallback;
 }
 
-function productCard(p){
+function productCard(p, headingLevel = 2){
+  const headingTag = headingLevel === 3 ? "h3" : "h2";
   return `
   <a class="product-card" href="${productPath(p)}" data-cod="${p.cod}">
     <div class="product-media">
@@ -172,7 +173,7 @@ function productCard(p){
     </div>
     <div class="product-body">
       <span class="product-cat">${p.categoria_nombre}</span>
-      <h4>${p.modelo}</h4>
+      <${headingTag}>${p.modelo}</${headingTag}>
       <span class="product-cod">Ref. ${p.cod}</span>
       <span class="product-price">${cop(p.precio)}</span>
       <div class="product-actions">
@@ -187,7 +188,7 @@ function renderGrid(container, list){
     container.innerHTML = `<div class="empty-state">No encontramos productos con esos filtros.<br>Prueba con otra categoría, marca o término de búsqueda.</div>`;
     return;
   }
-  container.innerHTML = list.map(productCard).join("");
+  container.innerHTML = list.map(p => productCard(p)).join("");
 }
 
 /* ---------- Header active state / mobile menu ---------- */
@@ -467,7 +468,7 @@ function view_home(){
         <div><span class="eyebrow">Selección</span><h2>Productos destacados</h2></div>
         <a href="/catalogo" class="btn btn-outline btn-sm">Ver todo el catálogo</a>
       </div>
-      <div class="product-grid">${featured.map(productCard).join("")}</div>
+      <div class="product-grid">${featured.map(p => productCard(p, 3)).join("")}</div>
     </div>
   </section>
 
@@ -673,14 +674,14 @@ function view_producto(cod){
             </div>
 
             <div class="pd-section">
-              <h3>Especificaciones técnicas</h3>
+              <h2>Especificaciones técnicas</h2>
               <div class="spec-list">
                 ${p.features.map(f=>featureRow(f)).join("") || '<div class="spec-row"><span class="v">Especificaciones disponibles por consulta directa.</span></div>'}
               </div>
             </div>
 
             <div class="pd-section">
-              <h3>Aplicaciones</h3>
+              <h2>Aplicaciones</h2>
               <div class="pd-applications">
                 ${applicationTags(p.categoria_slug).map(t=>`<span class="tag">${t}</span>`).join("")}
               </div>
@@ -691,7 +692,7 @@ function view_producto(cod){
         ${related.length ? `
         <div class="related-strip">
           <div class="section-head"><div><span class="eyebrow">También te puede interesar</span><h2 style="font-size:24px;">Más de ${p.categoria_nombre}</h2></div></div>
-          <div class="product-grid">${related.map(productCard).join("")}</div>
+          <div class="product-grid">${related.map(p => productCard(p, 3)).join("")}</div>
         </div>` : ""}
       </div>
     </div>

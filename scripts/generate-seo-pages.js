@@ -105,7 +105,7 @@ function productCard(product){
     </div>
     <div class="product-body">
       <span class="product-cat">${html(product.categoria_nombre)}</span>
-      <h4>${html(product.modelo)}</h4>
+      <h3>${html(product.modelo)}</h3>
       <span class="product-cod">Ref. ${product.cod}</span>
       <span class="product-price">${price(product.precio)}</span>
       <div class="product-actions"><span class="btn btn-outline btn-sm btn-block">Ver producto</span></div>
@@ -137,11 +137,11 @@ function productMarkup(product){
             <a class="btn btn-outline" href="/categoria/${html(product.categoria_slug)}">Ver más de ${html(product.categoria_nombre)}</a>
           </div>
           <div class="pd-section">
-            <h3>Especificaciones técnicas</h3>
+            <h2>Especificaciones técnicas</h2>
             <div class="spec-list">${(product.features || []).map(featureRow).join("") || '<div class="spec-row"><span class="v">Especificaciones disponibles por consulta directa.</span></div>'}</div>
           </div>
           <div class="pd-section">
-            <h3>Aplicaciones</h3>
+            <h2>Aplicaciones</h2>
             <div class="pd-applications">${tags.map(tag => `<span class="tag">${html(tag)}</span>`).join("")}</div>
           </div>
         </div>
