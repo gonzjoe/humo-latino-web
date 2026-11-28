@@ -38,6 +38,25 @@ function title(product){
   return value.length > 60 ? `${value.slice(0, 57).trimEnd()}...` : value;
 }
 
+function pageWithMetadata(template, { pageTitle, metaDescription, canonical, image, imageAlt, imageType, type }){
+  return template
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${html(pageTitle)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${html(metaDescription)}">`)
+    .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${canonical}">`)
+    .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${html(pageTitle)}">`)
+    .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${html(metaDescription)}">`)
+    .replace(/<meta property="og:type" content="[^"]*">/, `<meta property="og:type" content="${type}">`)
+    .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${canonical}">`)
+    .replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${image}">`)
+    .replace(/<meta property="og:image:secure_url" content="[^"]*">/, `<meta property="og:image:secure_url" content="${image}">`)
+    .replace(/<meta property="og:image:type" content="[^"]*">/, `<meta property="og:image:type" content="${imageType}">`)
+    .replace(/<meta property="og:image:alt" content="[^"]*">/, `<meta property="og:image:alt" content="${html(imageAlt)}">`)
+    .replace(/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${html(pageTitle)}">`)
+    .replace(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${html(metaDescription)}">`)
+    .replace(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${image}">`)
+    .replace(/<meta name="twitter:image:alt" content="[^"]*">/, `<meta name="twitter:image:alt" content="${html(imageAlt)}">`);
+}
+
 const applicationMap = {
   laser: ["Discotecas", "Conciertos", "Festivales", "Escenarios"],
   "cabezas-moviles": ["Escenarios", "Producciones en vivo", "Discotecas", "Iglesias"],
@@ -125,16 +144,72 @@ function pageFor(product){
   const pageTitle = title(product);
   const metaDescription = description(product);
   const canonical = `${SITE_URL}${productPath(product)}`;
-  let page = indexTemplate
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${html(pageTitle)}</title>`)
-    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${html(metaDescription)}">`)
-    .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${canonical}">`)
-    .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${html(pageTitle)}">`)
-    .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${html(metaDescription)}">`)
-    .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${canonical}">`)
-    .replace('<main id="app"></main>', `<main id="app">${productMarkup(product)}</main>`);
+  const image = `${SITE_URL}/assets/img/${product.cod}.webp`;
+  let page = pageWithMetadata(indexTemplate, {
+    pageTitle,
+    metaDescription,
+    canonical,
+    image,
+    imageAlt: `${product.categoria_nombre} ${product.modelo} ${product.marca} | Humo Latino`,
+    imageType: "image/webp",
+    type: "product",
+  }).replace('<main id="app"></main>', `<main id="app">${productMarkup(product)}</main>`);
   if(!page.includes(productMarkup(product))) throw new Error(`No se pudo prerenderizar el producto ${product.cod}`);
   return page;
+}
+
+const staticPages = [
+  {
+    route: "/catalogo/",
+    pageTitle: "Catálogo profesional | Humo Latino",
+    metaDescription: "Explora equipos profesionales de iluminación, sonido y efectos para eventos, escenarios y discotecas en Colombia.",
+  },
+  {
+    route: "/categorias/",
+    pageTitle: "Categorías | Humo Latino",
+    metaDescription: "Explora las categorías de iluminación profesional, máquinas de humo, sonido y efectos para eventos.",
+  },
+  {
+    route: "/marcas/",
+    pageTitle: "Marcas | Humo Latino",
+    metaDescription: "Conoce las marcas de equipos profesionales disponibles en el catálogo de Humo Latino.",
+  },
+  {
+    route: "/nosotros/",
+    pageTitle: "Nosotros | Humo Latino",
+    metaDescription: "Más de 15 años ofreciendo iluminación, máquinas de humo y efectos profesionales para eventos en Colombia.",
+  },
+  {
+    route: "/contacto/",
+    pageTitle: "Contacto | Humo Latino",
+    metaDescription: "Contacta a Humo Latino para recibir asesoría sobre iluminación, sonido, máquinas de humo y efectos.",
+  },
+  ...Object.entries(CATEGORIES).map(([slug, category]) => ({
+    route: `/categoria/${slug}/`,
+    pageTitle: `${category.nombre} | Humo Latino`,
+    metaDescription: `${category.desc} Encuentra equipos ${category.nombre.toLowerCase()} en Humo Latino, Colombia.`,
+  })),
+  ...Object.entries(BRANDS).map(([slug, brand]) => ({
+    route: `/marca/${slug}/`,
+    pageTitle: `${brand} | Humo Latino`,
+    metaDescription: `Consulta equipos ${brand} de iluminación y efectos profesionales en Humo Latino, Colombia.`,
+  })),
+];
+
+const logoImage = `${SITE_URL}/assets/img/logo-humo-latino.png`;
+for(const pageData of staticPages){
+  const canonical = `${SITE_URL}${pageData.route}`;
+  const page = pageWithMetadata(indexTemplate, {
+    ...pageData,
+    canonical,
+    image: logoImage,
+    imageAlt: "Humo Latino · Sin humo no hay luces",
+    imageType: "image/png",
+    type: "website",
+  });
+  const destination = path.join(ROOT, pageData.route.slice(1), "index.html");
+  fs.mkdirSync(path.dirname(destination), { recursive: true });
+  fs.writeFileSync(destination, page);
 }
 
 const productUrls = new Set();
@@ -147,14 +222,10 @@ for(const product of PRODUCTS){
   fs.writeFileSync(destination, pageFor(product));
 }
 
-const otherRoutes = [
-  "/", "/catalogo", "/categorias", "/marcas", "/nosotros", "/contacto",
-  ...Object.keys(CATEGORIES).map(slug => `/categoria/${slug}`),
-  ...Object.keys(BRANDS).map(slug => `/marca/${slug}`),
-];
+const otherRoutes = ["/", ...staticPages.map(page => page.route)];
 const sitemapUrls = [...new Set([...otherRoutes, ...productUrls])];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls
   .map(route => `  <url><loc>${SITE_URL}${route}</loc></url>`).join("\n")}\n</urlset>\n`;
 fs.writeFileSync(path.join(ROOT, "sitemap.xml"), sitemap);
 fs.writeFileSync(path.join(ROOT, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`);
-console.log(`Generadas ${PRODUCTS.length} páginas de producto y ${sitemapUrls.length} URLs en sitemap.xml.`);
+console.log(`Generadas ${PRODUCTS.length} fichas de producto, ${staticPages.length} páginas de ruta y ${sitemapUrls.length} URLs en sitemap.xml.`);
