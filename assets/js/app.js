@@ -415,6 +415,7 @@ function view_home(){
 
   <section class="section" style="padding-top:0">
     <div class="container">
+      <h2 class="visually-hidden">Por qué elegir Humo Latino</h2>
       <div class="why-grid">
         <div class="why-card"><span class="num">01</span><h3>Trayectoria</h3><p>Más de 15 años equipando eventos, escenarios y discotecas en Colombia.</p></div>
         <div class="why-card"><span class="num">02</span><h3>Soluciones profesionales</h3><p>Iluminación, humo y efectos para producciones de cualquier escala.</p></div>
@@ -751,7 +752,7 @@ function view_categorias(){
             const count = PRODUCTS.filter(p=>p.categoria_slug===slug).length;
             return `<a class="cat-card" href="/categoria/${slug}">
               <div class="cat-icon">${categoryIcon(slug)}</div>
-              <div><h3>${c.nombre}</h3><p>${c.desc}</p></div>
+              <div><h2>${c.nombre}</h2><p>${c.desc}</p></div>
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 <span class="cat-count">${count} referencias</span>
                 <span class="cat-link">Ver ${ARROW_ICON}</span>
@@ -787,7 +788,7 @@ function view_marcas(){
             const count = PRODUCTS.filter(p=>p.marca_slug===slug).length;
             return `<a class="cat-card" href="/marca/${slug}">
               <div class="cat-icon">${ICONS.efectos}</div>
-              <div><h3>${name}</h3><p>Equipos profesionales de iluminación y efectos.</p></div>
+              <div><h2>${name}</h2><p>Equipos profesionales de iluminación y efectos.</p></div>
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 <span class="cat-count">${count} referencias</span>
                 <span class="cat-link">Ver ${ARROW_ICON}</span>
@@ -825,6 +826,7 @@ function view_nosotros(){
   </div>
   <div class="section" style="padding-top:0">
     <div class="container">
+      <h2 class="visually-hidden">Nuestro compromiso con los clientes</h2>
       <div class="why-grid">
         <div class="why-card"><span class="num">01</span><h3>Trayectoria</h3><p>Más de 15 años en el mercado de iluminación y efectos para eventos.</p></div>
         <div class="why-card"><span class="num">02</span><h3>Soluciones profesionales</h3><p>Productos para iluminación, humo, efectos, eventos y escenarios.</p></div>
