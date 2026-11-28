@@ -60,6 +60,24 @@ function setSeoMetadata(title, description, path, options = {}){
   setSocialMeta("twitter:description", description, "name");
   setSocialMeta("twitter:image", image, "name");
   setSocialMeta("twitter:image:alt", imageAlt, "name");
+  const schema = buildStructuredData({
+    siteUrl: SITE_URL,
+    title: seoTitle,
+    description,
+    url: canonical.href,
+    image,
+    pageType: options.pageType || "WebPage",
+    product: options.product,
+    breadcrumbs: options.breadcrumbs || [],
+  });
+  let schemaScript = document.querySelector("#seo-schema");
+  if(!schemaScript){
+    schemaScript = document.createElement("script");
+    schemaScript.id = "seo-schema";
+    schemaScript.type = "application/ld+json";
+    document.head.appendChild(schemaScript);
+  }
+  schemaScript.textContent = JSON.stringify(schema).replace(/</g, "\\u003c");
 }
 
 function setSocialMeta(name, content, attribute = "property"){
@@ -80,6 +98,10 @@ function productSeoDescription(p){
   const available = Math.max(0, 160 - prefix.length - suffix.length - 3);
   const summary = details.slice(0, available).replace(/[\s.,;:]+$/, "");
   return `${prefix}${summary}${summary.length < details.length ? "..." : ""}${suffix}`;
+}
+
+function schemaBreadcrumbs(items){
+  return items.map(([name, path]) => ({ name, url: `${SITE_URL}${path}` }));
 }
 
 /* ---------- Base path & Assets helpers ---------- */
@@ -458,7 +480,11 @@ function view_catalogo(params){
   setSeoMetadata(
     "Catálogo profesional | Humo Latino",
     "Explora equipos profesionales de iluminación, sonido y efectos para eventos, escenarios y discotecas en Colombia.",
-    "/catalogo/"
+    "/catalogo/",
+    {
+      pageType: "CollectionPage",
+      breadcrumbs: schemaBreadcrumbs([["Inicio", "/"], ["Catálogo", "/catalogo/"]]),
+    }
   );
   const q = (params.get("q") || "").toLowerCase();
   const cat = params.get("categoria") || "";
@@ -542,7 +568,15 @@ function view_categoria(slug){
   setSeoMetadata(
     `${c.nombre} | Humo Latino`,
     `${c.desc} Encuentra equipos ${c.nombre.toLowerCase()} en Humo Latino, Colombia.`,
-    `/categoria/${slug}/`
+    `/categoria/${slug}/`,
+    {
+      pageType: "CollectionPage",
+      breadcrumbs: schemaBreadcrumbs([
+        ["Inicio", "/"],
+        ["Categorías", "/categorias/"],
+        [c.nombre, `/categoria/${slug}/`],
+      ]),
+    }
   );
   const list = PRODUCTS.filter(p=>p.categoria_slug===slug);
   app.innerHTML = `
@@ -570,7 +604,15 @@ function view_marca(slug){
   setSeoMetadata(
     `${name} | Humo Latino`,
     `Consulta ${list.length} referencias ${name} de iluminación y efectos profesionales en Humo Latino, Colombia.`,
-    `/marca/${slug}/`
+    `/marca/${slug}/`,
+    {
+      pageType: "CollectionPage",
+      breadcrumbs: schemaBreadcrumbs([
+        ["Inicio", "/"],
+        ["Marcas", "/marcas/"],
+        [name, `/marca/${slug}/`],
+      ]),
+    }
   );
   app.innerHTML = `
     <div class="section section-tight">
@@ -602,6 +644,14 @@ function view_producto(cod){
       imageAlt: `${p.categoria_nombre} ${p.modelo} ${p.marca} | Humo Latino`,
       imageType: "image/webp",
       type: "product",
+      pageType: "WebPage",
+      product: p,
+      breadcrumbs: schemaBreadcrumbs([
+        ["Inicio", "/"],
+        ["Catálogo", "/catalogo/"],
+        [p.categoria_nombre, `/categoria/${p.categoria_slug}/`],
+        [`${p.modelo} ${p.marca}`, productPath(p)],
+      ]),
     }
   );
   const related = PRODUCTS.filter(x=>x.categoria_slug===p.categoria_slug && x.cod!==p.cod).slice(0,4);
@@ -681,7 +731,11 @@ function view_categorias(){
   setSeoMetadata(
     "Categorías | Humo Latino",
     "Explora las categorías de iluminación profesional, máquinas de humo, sonido y efectos para eventos.",
-    "/categorias/"
+    "/categorias/",
+    {
+      pageType: "CollectionPage",
+      breadcrumbs: schemaBreadcrumbs([["Inicio", "/"], ["Categorías", "/categorias/"]]),
+    }
   );
   const catEntries = Object.entries(CATEGORIES);
   app.innerHTML = `
@@ -713,7 +767,11 @@ function view_marcas(){
   setSeoMetadata(
     "Marcas | Humo Latino",
     "Conoce las marcas de equipos profesionales disponibles en el catálogo de Humo Latino.",
-    "/marcas/"
+    "/marcas/",
+    {
+      pageType: "CollectionPage",
+      breadcrumbs: schemaBreadcrumbs([["Inicio", "/"], ["Marcas", "/marcas/"]]),
+    }
   );
   const brandEntries = Object.entries(BRANDS);
   app.innerHTML = `
@@ -745,7 +803,11 @@ function view_nosotros(){
   setSeoMetadata(
     "Nosotros | Humo Latino",
     "Más de 15 años ofreciendo iluminación, máquinas de humo y efectos profesionales para eventos en Colombia.",
-    "/nosotros/"
+    "/nosotros/",
+    {
+      pageType: "AboutPage",
+      breadcrumbs: schemaBreadcrumbs([["Inicio", "/"], ["Nosotros", "/nosotros/"]]),
+    }
   );
   app.innerHTML = `
   <div class="section">
@@ -778,7 +840,11 @@ function view_contacto(){
   setSeoMetadata(
     "Contacto | Humo Latino",
     "Contacta a Humo Latino para recibir asesoría sobre iluminación, sonido, máquinas de humo y efectos para eventos.",
-    "/contacto/"
+    "/contacto/",
+    {
+      pageType: "ContactPage",
+      breadcrumbs: schemaBreadcrumbs([["Inicio", "/"], ["Contacto", "/contacto/"]]),
+    }
   );
   app.innerHTML = contactSectionHTML(true);
 }

@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { CATEGORIES, BRANDS, PRODUCTS } = require("../assets/js/data.js");
+const { buildStructuredData } = require("../assets/js/seo.js");
 
 const ROOT = path.resolve(__dirname, "..");
 const SITE_URL = "https://humolatino.com.co";
@@ -38,7 +39,7 @@ function title(product){
   return value.length > 60 ? `${value.slice(0, 57).trimEnd()}...` : value;
 }
 
-function pageWithMetadata(template, { pageTitle, metaDescription, canonical, image, imageAlt, imageType, type }){
+function pageWithMetadata(template, { pageTitle, metaDescription, canonical, image, imageAlt, imageType, type, schema }){
   return template
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${html(pageTitle)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${html(metaDescription)}">`)
@@ -54,7 +55,15 @@ function pageWithMetadata(template, { pageTitle, metaDescription, canonical, ima
     .replace(/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${html(pageTitle)}">`)
     .replace(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${html(metaDescription)}">`)
     .replace(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${image}">`)
-    .replace(/<meta name="twitter:image:alt" content="[^"]*">/, `<meta name="twitter:image:alt" content="${html(imageAlt)}">`);
+    .replace(/<meta name="twitter:image:alt" content="[^"]*">/, `<meta name="twitter:image:alt" content="${html(imageAlt)}">`)
+    .replace(
+      /<script type="application\/ld\+json" id="seo-schema">[\s\S]*?<\/script>/,
+      `<script type="application/ld+json" id="seo-schema">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>`
+    );
+}
+
+function breadcrumbs(items){
+  return items.map(([name, route]) => ({ name, url: `${SITE_URL}${route}` }));
 }
 
 const applicationMap = {
@@ -145,14 +154,30 @@ function pageFor(product){
   const metaDescription = description(product);
   const canonical = `${SITE_URL}${productPath(product)}`;
   const image = `${SITE_URL}/assets/img/${product.cod}.webp`;
+  const imageAlt = `${product.categoria_nombre} ${product.modelo} ${product.marca} | Humo Latino`;
+  const metaSchema = buildStructuredData({
+    siteUrl: SITE_URL,
+    title: pageTitle,
+    description: metaDescription,
+    url: canonical,
+    image,
+    product,
+    breadcrumbs: breadcrumbs([
+      ["Inicio", "/"],
+      ["Catálogo", "/catalogo/"],
+      [product.categoria_nombre, `/categoria/${product.categoria_slug}/`],
+      [`${product.modelo} ${product.marca}`, productPath(product)],
+    ]),
+  });
   let page = pageWithMetadata(indexTemplate, {
     pageTitle,
     metaDescription,
     canonical,
     image,
-    imageAlt: `${product.categoria_nombre} ${product.modelo} ${product.marca} | Humo Latino`,
+    imageAlt,
     imageType: "image/webp",
     type: "product",
+    schema: metaSchema,
   }).replace('<main id="app"></main>', `<main id="app">${productMarkup(product)}</main>`);
   if(!page.includes(productMarkup(product))) throw new Error(`No se pudo prerenderizar el producto ${product.cod}`);
   return page;
@@ -163,42 +188,73 @@ const staticPages = [
     route: "/catalogo/",
     pageTitle: "Catálogo profesional | Humo Latino",
     metaDescription: "Explora equipos profesionales de iluminación, sonido y efectos para eventos, escenarios y discotecas en Colombia.",
+    pageType: "CollectionPage",
+    breadcrumbs: breadcrumbs([["Inicio", "/"], ["Catálogo", "/catalogo/"]]),
   },
   {
     route: "/categorias/",
     pageTitle: "Categorías | Humo Latino",
     metaDescription: "Explora las categorías de iluminación profesional, máquinas de humo, sonido y efectos para eventos.",
+    pageType: "CollectionPage",
+    breadcrumbs: breadcrumbs([["Inicio", "/"], ["Categorías", "/categorias/"]]),
   },
   {
     route: "/marcas/",
     pageTitle: "Marcas | Humo Latino",
     metaDescription: "Conoce las marcas de equipos profesionales disponibles en el catálogo de Humo Latino.",
+    pageType: "CollectionPage",
+    breadcrumbs: breadcrumbs([["Inicio", "/"], ["Marcas", "/marcas/"]]),
   },
   {
     route: "/nosotros/",
     pageTitle: "Nosotros | Humo Latino",
     metaDescription: "Más de 15 años ofreciendo iluminación, máquinas de humo y efectos profesionales para eventos en Colombia.",
+    pageType: "AboutPage",
+    breadcrumbs: breadcrumbs([["Inicio", "/"], ["Nosotros", "/nosotros/"]]),
   },
   {
     route: "/contacto/",
     pageTitle: "Contacto | Humo Latino",
     metaDescription: "Contacta a Humo Latino para recibir asesoría sobre iluminación, sonido, máquinas de humo y efectos.",
+    pageType: "ContactPage",
+    breadcrumbs: breadcrumbs([["Inicio", "/"], ["Contacto", "/contacto/"]]),
   },
   ...Object.entries(CATEGORIES).map(([slug, category]) => ({
     route: `/categoria/${slug}/`,
     pageTitle: `${category.nombre} | Humo Latino`,
     metaDescription: `${category.desc} Encuentra equipos ${category.nombre.toLowerCase()} en Humo Latino, Colombia.`,
+    pageType: "CollectionPage",
+    breadcrumbs: breadcrumbs([
+      ["Inicio", "/"],
+      ["Categorías", "/categorias/"],
+      [category.nombre, `/categoria/${slug}/`],
+    ]),
   })),
   ...Object.entries(BRANDS).map(([slug, brand]) => ({
     route: `/marca/${slug}/`,
     pageTitle: `${brand} | Humo Latino`,
     metaDescription: `Consulta equipos ${brand} de iluminación y efectos profesionales en Humo Latino, Colombia.`,
+    pageType: "CollectionPage",
+    breadcrumbs: breadcrumbs([
+      ["Inicio", "/"],
+      ["Marcas", "/marcas/"],
+      [brand, `/marca/${slug}/`],
+    ]),
   })),
 ];
 
 const logoImage = `${SITE_URL}/assets/img/logo-humo-latino.png`;
 for(const pageData of staticPages){
   const canonical = `${SITE_URL}${pageData.route}`;
+  const metaSchema = buildStructuredData({
+    siteUrl: SITE_URL,
+    title: pageData.pageTitle,
+    description: pageData.metaDescription,
+    url: canonical,
+    image: logoImage,
+    pageType: pageData.pageType,
+    breadcrumbs: pageData.breadcrumbs,
+  });
   const page = pageWithMetadata(indexTemplate, {
     ...pageData,
     canonical,
@@ -206,6 +262,7 @@ for(const pageData of staticPages){
     imageAlt: "Humo Latino · Sin humo no hay luces",
     imageType: "image/png",
     type: "website",
+    schema: metaSchema,
   });
   const destination = path.join(ROOT, pageData.route.slice(1), "index.html");
   fs.mkdirSync(path.dirname(destination), { recursive: true });
